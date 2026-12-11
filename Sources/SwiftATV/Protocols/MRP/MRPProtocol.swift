@@ -668,7 +668,12 @@ public final class MRPConnection: @unchecked Sendable, MRPTransport {
             let typeKey = MRPWaiterKey(identifier: nil, type: message.type)
             let waiter =
                 if message.hasIdentifier, !message.identifier.isEmpty {
-                    waiters.removeValue(forKey: idKey)
+                    waiters.removeValue(forKey: idKey) ?? {
+                        guard message.type == .unknownMessage,
+                              let key = waiters.keys.first(where: { $0.identifier == message.identifier })
+                        else { return nil }
+                        return waiters.removeValue(forKey: key)
+                    }()
                 } else {
                     waiters.removeValue(forKey: typeKey)
                 }
